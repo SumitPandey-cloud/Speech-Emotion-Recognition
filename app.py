@@ -1,5 +1,6 @@
 import os
 import pickle
+import tempfile
 import numpy as np
 import librosa
 from flask import Flask, request, jsonify, send_from_directory
@@ -80,10 +81,12 @@ def predict():
         return jsonify({"error": "Empty filename"}), 400
 
     ext = os.path.splitext(file.filename)[1].lower() or ".wav"
-    tmp_path = "temp_upload" + ext
-    file.save(tmp_path)
+    # Each upload gets its own file, so two requests at the same time cannot mix.
+    fd, tmp_path = tempfile.mkstemp(suffix=ext)
+    os.close(fd)
 
     try:
+        file.save(tmp_path)
         features = extract_features(tmp_path)
         features = scaler.transform([features])[0]
         probs = predict_numpy(features)

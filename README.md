@@ -27,6 +27,13 @@ python app.py
 
 Then open <http://localhost:5000>.
 
+## Run the tests
+
+```bash
+pip install pytest
+python -m pytest
+```
+
 ## API
 
 `POST /predict` with the recording in a form field named `file`:
@@ -60,6 +67,7 @@ The numbers above only show the format.
 |---|---|
 | `app.py` | Flask server, audio processing and prediction |
 | `static/index.html` | Upload page |
+| `tests/test_app.py` | Tests for uploads and predictions |
 | `model_weights.npy` | Trained network weights used by the app |
 | `ser_weights.weights.h5` | The same project's weights in Keras format |
 | `scaler.pkl`, `encoder.pkl` | Feature scaling and emotion labels |
