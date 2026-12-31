@@ -7,6 +7,7 @@ from flask import Flask, request, jsonify, send_from_directory
 from scipy.signal import correlate
 
 app = Flask(__name__, static_folder="static")
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # largest upload, in bytes
 
 weights = np.load("model_weights.npy", allow_pickle=True)
 
@@ -50,8 +51,17 @@ EMOTION_EMOJI = {
     "angry": "😡", "fearful": "😨", "disgust": "🤢", "surprised": "😲"
 }
 
+class UnusableAudio(Exception):
+    """The upload cannot be scored. The message is shown to the person."""
+
 def preprocess_audio(file_path, duration=3, sr=22050):
-    audio, sr = librosa.load(file_path, sr=sr, duration=duration)
+    try:
+        audio, sr = librosa.load(file_path, sr=sr, duration=duration)
+    except Exception as e:
+        raise UnusableAudio("This file could not be read as audio. Please try a .wav file.") from e
+    # Without this check, silence gets a confident but meaningless emotion.
+    if audio.size == 0 or np.max(np.abs(audio)) < 1e-4:
+        raise UnusableAudio("No sound was found in the first 3 seconds of this recording.")
     audio, _ = librosa.effects.trim(audio)
     audio = librosa.util.normalize(audio)
     desired = sr * duration
@@ -71,6 +81,10 @@ def extract_features(file_path):
 @app.route("/")
 def index():
     return send_from_directory("static", "index.html")
+
+@app.errorhandler(413)
+def too_large(_error):
+    return jsonify({"error": "This file is too large. The limit is 25 MB."}), 413
 
 @app.route("/predict", methods=["POST"])
 def predict():
@@ -109,10 +123,11 @@ def predict():
             "confidence": round(float(probs[top_idx]) * 100, 1),
             "all": all_probs
         })
-    except Exception as e:
-        import traceback
-        print(traceback.format_exc())
-        return jsonify({"error": str(e)}), 500
+    except UnusableAudio as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception:
+        app.logger.exception("Prediction failed")
+        return jsonify({"error": "Something went wrong while analysing this file."}), 500
     finally:
         if os.path.exists(tmp_path):
             os.remove(tmp_path)

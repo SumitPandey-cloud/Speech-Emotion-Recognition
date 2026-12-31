@@ -55,6 +55,8 @@ The response has the top emotion, its confidence as a percentage, and the score 
 
 The numbers above only show the format.
 
+If a recording can't be scored, the response is `{"error": "..."}` with status 400 (no file, unreadable or silent) or 413 (over 25 MB).
+
 ## Limitations
 
 - Only the first 3 seconds of a recording are used.
