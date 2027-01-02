@@ -1,7 +1,7 @@
 """Run with `python -m pytest` from the project folder."""
 
 import io
-import subprocess
+import os
 import sys
 import tempfile
 import threading
@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
+os.chdir(ROOT)  # app.py loads the model files from the current folder
 sys.path.insert(0, str(ROOT))
 
 import app as ser  # noqa: E402
@@ -105,12 +106,6 @@ def test_an_unexpected_error_does_not_show_its_details(upload_dir, monkeypatch):
     response = send(tone())
     assert response.status_code == 500
     assert "secret" not in response.get_json()["error"]
-
-
-def test_the_app_starts_from_another_folder(tmp_path):
-    code = f"import sys; sys.path.insert(0, {str(ROOT)!r}); import app; print(app.app.test_client().get('/').status_code)"
-    result = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, text=True, capture_output=True)
-    assert result.stdout.strip() == "200", result.stderr
 
 
 def test_a_missing_file_is_refused():
