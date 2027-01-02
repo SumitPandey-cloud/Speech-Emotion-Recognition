@@ -6,13 +6,10 @@ import librosa
 from flask import Flask, request, jsonify, send_from_directory
 from scipy.signal import correlate
 
-# The model files and the page sit next to this file, wherever the app is started from.
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
 app = Flask(__name__, static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # largest upload, in bytes
 
-weights = np.load(os.path.join(BASE_DIR, "model_weights.npy"), allow_pickle=True)
+weights = np.load("model_weights.npy", allow_pickle=True)
 
 def relu(x): return np.maximum(0, x)
 def softmax(x):
@@ -46,8 +43,8 @@ def predict_numpy(features):
     x = softmax(x @ weights[8] + weights[9])
     return x
 
-with open(os.path.join(BASE_DIR, "scaler.pkl"), "rb") as f: scaler = pickle.load(f)
-with open(os.path.join(BASE_DIR, "encoder.pkl"), "rb") as f: encoder = pickle.load(f)
+with open("scaler.pkl", "rb") as f: scaler = pickle.load(f)
+with open("encoder.pkl", "rb") as f: encoder = pickle.load(f)
 
 EMOTION_EMOJI = {
     "neutral": "😐", "calm": "😌", "happy": "😄", "sad": "😢",
@@ -83,7 +80,7 @@ def extract_features(file_path):
 
 @app.route("/")
 def index():
-    return send_from_directory(app.static_folder, "index.html")
+    return send_from_directory("static", "index.html")
 
 @app.errorhandler(413)
 def too_large(_error):
