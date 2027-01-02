@@ -10,16 +10,14 @@
   body { background: #0a0c0b; color: #dde8d0; font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; }
   header { text-align: center; margin-bottom: 2.5rem; }
   header h1 { font-family: 'Space Mono', monospace; font-size: 2rem; font-weight: 700; color: #a8cf90; letter-spacing: -1px; }
-  header p { font-size: 12px; color: #82977a; font-family: 'Space Mono', monospace; margin-top: 6px; }
-  main { width: 100%; max-width: 520px; }
+  header p { font-size: 12px; color: #445540; font-family: 'Space Mono', monospace; margin-top: 6px; }
   .card { background: #111712; border: 1px solid #1e2e1e; border-radius: 16px; padding: 2rem; width: 100%; max-width: 520px; margin-bottom: 1.5rem; }
   .upload-zone { border: 2px dashed #1e3020; border-radius: 12px; padding: 2.5rem 1.5rem; text-align: center; cursor: pointer; position: relative; transition: border-color .2s, background .2s; background: #0d120d; }
   .upload-zone:hover, .upload-zone.drag-over { border-color: #4a7a40; background: #101810; }
   .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-  .upload-zone:focus-within, .btn:focus-visible { outline: 3px solid #a8cf90; outline-offset: 3px; }
   .upload-icon { font-size: 42px; display: block; margin-bottom: 12px; }
-  .upload-zone h2 { font-size: 15px; font-weight: 500; color: #8dab7a; margin-bottom: 6px; }
-  .upload-zone p { font-size: 11px; color: #82977a; font-family: 'Space Mono', monospace; }
+  .upload-zone h3 { font-size: 15px; font-weight: 500; color: #8dab7a; margin-bottom: 6px; }
+  .upload-zone p { font-size: 11px; color: #3d5038; font-family: 'Space Mono', monospace; }
   #file-name { font-size: 12px; font-family: 'Space Mono', monospace; color: #6dbf6d; margin-top: 12px; display: none; }
   .btn { width: 100%; margin-top: 1.25rem; padding: 14px; background: #1e3a1e; border: 1px solid #3a6a30; border-radius: 10px; color: #a8cf90; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: 2px; cursor: pointer; transition: background .2s; }
   .btn:hover { background: #254a22; }
@@ -30,18 +28,17 @@
   .emotion-label { font-family: 'Space Mono', monospace; font-size: 26px; font-weight: 700; color: #a8cf90; text-transform: uppercase; letter-spacing: 3px; }
   .confidence-badge { display: inline-block; margin-top: 8px; padding: 4px 14px; background: #1a2e1a; border: 1px solid #2e4e26; border-radius: 20px; font-family: 'Space Mono', monospace; font-size: 12px; color: #6dbf6d; }
   .divider { height: 1px; background: #1a2a1a; margin: 1.5rem 0; }
-  .bars-title { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 400; color: #82977a; letter-spacing: 1px; margin-bottom: 1rem; text-transform: uppercase; }
+  .bars-title { font-family: 'Space Mono', monospace; font-size: 11px; color: #3d5038; letter-spacing: 1px; margin-bottom: 1rem; text-transform: uppercase; }
   .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .bar-label { width: 90px; font-size: 12px; color: #8a9e80; font-family: 'Space Mono', monospace; text-align: right; flex-shrink: 0; }
   .bar-track { flex: 1; height: 6px; background: #151e15; border-radius: 3px; overflow: hidden; }
   .bar-fill { height: 100%; background: #4a7a40; border-radius: 3px; transition: width 0.7s cubic-bezier(.4,0,.2,1); width: 0%; }
   .bar-fill.top { background: #a8cf90; }
-  .bar-score { width: 42px; font-size: 11px; font-family: 'Space Mono', monospace; color: #82977a; text-align: right; flex-shrink: 0; }
-  #status { text-align: center; font-family: 'Space Mono', monospace; font-size: 12px; color: #82977a; margin-top: 10px; min-height: 18px; }
+  .bar-score { width: 42px; font-size: 11px; font-family: 'Space Mono', monospace; color: #556650; text-align: right; flex-shrink: 0; }
+  #status { text-align: center; font-family: 'Space Mono', monospace; font-size: 12px; color: #556650; margin-top: 10px; min-height: 18px; }
   .spinner { display: inline-block; width: 10px; height: 10px; border: 1.5px solid #3a5030; border-top-color: #6dbf6d; border-radius: 50%; animation: spin .7s linear infinite; margin-right: 8px; vertical-align: middle; }
-  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .bar-fill { transition: none; } }
   @keyframes spin { to { transform: rotate(360deg); } }
-  footer { font-family: 'Space Mono', monospace; font-size: 10px; color: #82977a; margin-top: 2rem; text-align: center; }
+  footer { font-family: 'Space Mono', monospace; font-size: 10px; color: #2a3a28; margin-top: 2rem; text-align: center; }
 </style>
 </head>
 <body>
@@ -50,30 +47,28 @@
   <p>speech emotion recognition · RAVDESS · 8 classes</p>
 </header>
 
-<main>
 <div class="card">
   <div class="upload-zone" id="drop-zone">
-    <input type="file" id="audio-input" aria-labelledby="upload-title" aria-describedby="file-name" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac,.wma">
-    <span class="upload-icon" aria-hidden="true">🎙️</span>
-    <h2 id="upload-title">Choose an audio file, or drop a .wav file here</h2>
-    <p>click to browse</p>
+    <input type="file" id="audio-input" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac,.wma">
+    <span class="upload-icon">🎙️</span>
+    <h3>Drop a .wav file here</h3>
+    <p>or click to browse</p>
     <div id="file-name"></div>
   </div>
-  <button class="btn" id="analyze-btn" disabled><span aria-hidden="true">▶</span> ANALYZE EMOTION</button>
-  <div id="status" role="status"></div>
+  <button class="btn" id="analyze-btn" disabled>▶ ANALYZE EMOTION</button>
+  <div id="status"></div>
 </div>
 
 <div class="card" id="result-card">
   <div class="emotion-display">
-    <span class="emotion-emoji" id="result-emoji" aria-hidden="true">😐</span>
+    <span class="emotion-emoji" id="result-emoji">😐</span>
     <div class="emotion-label" id="result-label">neutral</div>
     <span class="confidence-badge" id="result-conf">0.0% confidence</span>
   </div>
   <div class="divider"></div>
-  <h2 class="bars-title">all emotions</h2>
+  <div class="bars-title">all emotions</div>
   <div id="bars-container"></div>
 </div>
-</main>
 
 <footer>MFCC + MEL + CHROMA · 1D CNN · trained on RAVDESS</footer>
 
@@ -118,7 +113,7 @@
       data.all.forEach((item, idx) => {
         const row = document.createElement('div');
         row.className = 'bar-row';
-        row.innerHTML = `<div class="bar-label"><span aria-hidden="true">${item.emoji}</span> ${item.emotion}</div><div class="bar-track"><div class="bar-fill ${idx === 0 ? 'top' : ''}" id="bar-${idx}"></div></div><div class="bar-score">${item.score}%</div>`;
+        row.innerHTML = `<div class="bar-label">${item.emoji} ${item.emotion}</div><div class="bar-track"><div class="bar-fill ${idx === 0 ? 'top' : ''}" id="bar-${idx}"></div></div><div class="bar-score">${item.score}%</div>`;
         container.appendChild(row);
       });
       resultCard.style.display = 'block';
@@ -127,7 +122,7 @@
           setTimeout(() => { const bar = document.getElementById('bar-' + idx); if (bar) bar.style.width = item.score + '%'; }, idx * 60);
         });
       });
-      status.textContent = `Result: ${data.emotion}, ${data.confidence}% confidence`;
+      status.textContent = '';
     } catch (err) {
       status.textContent = '⚠ connection error — is Flask running?';
     }
